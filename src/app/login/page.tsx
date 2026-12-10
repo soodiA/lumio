@@ -24,7 +24,7 @@ export default function LoginPage() {
       router.push("/grade");
     } catch (err) {
       const status = (err as { status?: number }).status;
-      setError(status === 401 ? "نام کاربری یا رمز اشتباه است" : "خطا در اتصال به سرور. دوباره تلاش کن");
+      setError(status === 401 ? "نام کاربری یا رمز اشتباه است" : status === 429 ? "تلاش‌های زیادی انجام شد، چند دقیقه دیگر امتحان کن" : "خطا در اتصال به سرور. دوباره تلاش کن");
     }
     setLoading(false);
   };
@@ -35,6 +35,7 @@ export default function LoginPage() {
         <div className="text-center">
           <div className="text-5xl mb-3">🌟</div>
           <h1 className="text-2xl font-bold" style={{ color: "#1a1a1a" }}>ورود به Lumio</h1>
+          <p className="text-sm mt-2" style={{ color: "#777" }}>با همان نام کاربری و رمز تیچی وارد شو</p>
         </div>
 
         <form onSubmit={handleLogin} className="flex flex-col gap-4">

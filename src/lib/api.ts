@@ -1,7 +1,7 @@
 // Client for the Lumio backend (Go API + Postgres). Same origin by default; override with NEXT_PUBLIC_API_URL.
 const API = process.env.NEXT_PUBLIC_API_URL ?? "";
 
-export type AuthUser = { id: string; username: string; display_name: string; phone?: string };
+export type AuthUser = { id: string; username: string; display_name: string };
 
 const TOKEN_KEY = "lumio_token";
 export const getToken = (): string | null => { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } };

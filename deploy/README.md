@@ -8,5 +8,6 @@ Containers `lumio-db-1` (127.0.0.1:5433) and `lumio-api-1` (127.0.0.1:8090); onl
 - Seed (empty questions table only; refuses otherwise): `lumio-seed /q.json` using `migration/export/questions.json`.
 - nginx: copy `nginx-lumio.conf` to `/etc/nginx/sites-available/lumio`, symlink into sites-enabled, `nginx -t && systemctl reload nginx`.
 - Backup: `install -m755 backup.sh /srv/lumio/bin/backup.sh; cp cron-lumio-backup /etc/cron.d/lumio-backup`.
+- Accounts: owned by Tichi (`profiles` table). Lumio forwards signup/login to `tichi-api-1` over the `tichi_default` network and mirrors id/username/name only. If Tichi is down, signup and login return 502.
 - Admin panel: `/admin/questions`, asks for `ADMIN_KEY`.
 - DNS: `lumio.tichikids.ir` must point at the same CDN/origin as tichikids.ir (not done by us).

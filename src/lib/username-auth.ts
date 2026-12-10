@@ -1,16 +1,7 @@
-// Username/phone validation shared by the signup form (the API enforces the same rules).
-const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
+// Signup validation: the same rules as Tichi, because both apps share one account (the API enforces them).
+const USERNAME_RE = /^[\p{L}\p{N}_.]{4,32}$/u;
 
 export function validateUsername(username: string): string | null {
-  const v = username.trim();
-  if (v.length < 3) return "نام کاربری باید حداقل ۳ کاراکتر باشد";
-  if (v.length > 20) return "نام کاربری باید حداکثر ۲۰ کاراکتر باشد";
-  if (!USERNAME_RE.test(v)) return "نام کاربری فقط می‌تواند حروف انگلیسی، عدد و _ داشته باشد (بدون فاصله یا حروف فارسی)";
-  return null;
-}
-
-export function validatePhone(phone: string): string | null {
-  const v = phone.trim();
-  if (!/^0?9\d{9}$/.test(v.replace(/[\s-]/g, ""))) return "شماره تلفن معتبر نیست";
+  if (!USERNAME_RE.test(username.trim())) return "نام کاربری باید ۴ تا ۳۲ حرف یا عدد باشد (بدون فاصله؛ _ و . مجاز است)";
   return null;
 }

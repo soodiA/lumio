@@ -22,7 +22,6 @@ export default function ProfilePage() {
   }
 
   const username = user.username;
-  const phone = user.phone;
   const displayName = user.display_name ?? username ?? "کاربر";
   const avatarLetter = displayName[0]?.toUpperCase() ?? "?";
 
@@ -51,7 +50,6 @@ export default function ProfilePage() {
           <div className="text-center">
             <p className="text-xl font-bold" style={{ color: "#1a1a1a" }}>{displayName}</p>
             {username && <p className="text-sm mt-1" style={{ color: "#888" }} dir="ltr">@{username}</p>}
-            {phone && <p className="text-sm mt-1" style={{ color: "#888" }} dir="ltr">{phone}</p>}
           </div>
         </div>
 

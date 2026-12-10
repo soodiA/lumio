@@ -32,5 +32,13 @@ services:
       TOKEN_SECRET: ${TOKEN_SECRET}
       ADMIN_KEY: ${ADMIN_KEY}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      IDENTITY_URL: http://tichi-api-1:8080
+    # accounts live in Tichi; reach its API over its compose network (the Tichi stack must be up first)
+    networks: [default, tichi]
     ports:
       - "127.0.0.1:8090:8080"
+
+networks:
+  tichi:
+    name: tichi_default
+    external: true

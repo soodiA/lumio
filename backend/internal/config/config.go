@@ -12,6 +12,7 @@ type Config struct {
 	TokenSecret string
 	AdminKey    string
 	CORSOrigins string
+	IdentityURL string // Tichi API, which owns all accounts
 }
 
 func Load() (Config, error) {
@@ -21,6 +22,7 @@ func Load() (Config, error) {
 		TokenSecret: os.Getenv("TOKEN_SECRET"),
 		AdminKey:    os.Getenv("ADMIN_KEY"),
 		CORSOrigins: os.Getenv("CORS_ORIGINS"),
+		IdentityURL: getenv("IDENTITY_URL", "http://tichi-api-1:8080"),
 	}
 	switch {
 	case c.DatabaseURL == "":
