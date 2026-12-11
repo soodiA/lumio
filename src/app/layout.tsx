@@ -21,6 +21,8 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" className="h-full">
       <body className="min-h-full flex flex-col">
+        {/* Never run over plain http: passwords would travel unencrypted. */}
+        <script dangerouslySetInnerHTML={{ __html: "if(location.protocol==='http:'&&/(^|\\.)tichikids\\.ir$/.test(location.hostname))location.replace('https:'+location.href.slice(5))" }} />
         <Providers>{children}</Providers>
         <InstallSheet />
       </body>
