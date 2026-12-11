@@ -19,6 +19,10 @@ type Question = {
   options: QuestionOption[];
 };
 
+// false while the owner is testing: questions appear in the order they were added. Set to true to
+// shuffle them within each difficulty level (3pt, then 4pt, then 5pt).
+const SHUFFLE_QUESTIONS: boolean = false;
+
 const LEVEL_ORDER: Record<string, number> = { "3pt": 0, "4pt": 1, "5pt": 2 };
 
 function shuffleWithSeed<T>(arr: T[], seed: number): T[] {
@@ -71,15 +75,17 @@ function QuestionContent() {
 
       const questions = rows.map((r) => ({
         ...r,
-        options: r.options.map((o) => ({ id: o.option_key, text_en: o.text_en ?? "", text_fa: o.text_fa ?? "", image_url: o.image_url ?? undefined })),
+        // English is the main text on screen; a question entered only in Persian shows the Persian there.
+        text_en: r.text_en || r.text_fa, text_en_2: r.text_en_2 || r.text_fa_2, text_en_3: r.text_en_3 || r.text_fa_3,
+        options: r.options.map((o) => ({ id: o.option_key, text_en: o.text_en || o.text_fa || "", text_fa: o.text_fa ?? "", image_url: o.image_url ?? undefined })),
       })) as unknown as Question[];
 
-      // Shuffle within each difficulty level for variety, then order the
-      // levels themselves 3pt -> 4pt -> 5pt (easiest first).
-      const shuffled = shuffleWithSeed(questions, stage * 1000 + grade.charCodeAt(0));
-      const ordered = [...shuffled].sort(
-        (a, b) => (LEVEL_ORDER[a.level] ?? 99) - (LEVEL_ORDER[b.level] ?? 99)
-      );
+      // The API returns them oldest first.
+      const ordered = SHUFFLE_QUESTIONS
+        ? shuffleWithSeed(questions, stage * 1000 + grade.charCodeAt(0)).sort(
+            (a, b) => (LEVEL_ORDER[a.level] ?? 99) - (LEVEL_ORDER[b.level] ?? 99)
+          )
+        : questions;
       setStageQuestions(ordered);
       setLoading(false);
     }
@@ -97,11 +103,13 @@ function QuestionContent() {
       const j = Math.floor(Math.random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
+    const want = currentQuestion.correct.trim();
+    const right =
+      currentQuestion.options.find((o) => o.image_url?.endsWith(`/${want}`)) ??
+      currentQuestion.options.find((o) => o.text_en === want || o.text_fa === want) ??
+      currentQuestion.options.find((o) => o.id === want);
     const mapped = copy.map((o, idx) => ({ ...o, id: LETTERS[idx] }));
-    const eff = mapped.find((o) => {
-      if (o.image_url) return o.image_url.endsWith(`/${currentQuestion.correct}`);
-      return o.text_en === currentQuestion.correct || o.id === currentQuestion.correct;
-    })?.id ?? mapped[0].id;
+    const eff = LETTERS[right ? copy.indexOf(right) : 0];
     return { shuffledOptions: mapped, effectiveCorrect: eff };
   }, [currentQuestion]);
 
@@ -223,8 +231,8 @@ function QuestionContent() {
           </div>
 
           <div>
-            <p dir="ltr" className="text-base font-bold leading-relaxed text-left" style={{ color: "#1a1a1a" }}>{currentQuestion.text_en}</p>
-            {showTranslation && <p dir="rtl" className="mt-2 text-sm leading-relaxed text-right" style={{ color: "#6B7280" }}>{currentQuestion.text_fa}</p>}
+            <p dir="auto" className="text-base font-bold leading-relaxed text-start" style={{ color: "#1a1a1a" }}>{currentQuestion.text_en}</p>
+            {showTranslation && currentQuestion.text_fa !== currentQuestion.text_en && <p dir="rtl" className="mt-2 text-sm leading-relaxed text-right" style={{ color: "#6B7280" }}>{currentQuestion.text_fa}</p>}
           </div>
 
           {currentQuestion.question_image_url && (
@@ -245,8 +253,8 @@ function QuestionContent() {
 
           {currentQuestion.text_en_2 && (
             <div>
-              <p dir="ltr" className="text-base font-bold leading-relaxed text-left" style={{ color: "#1a1a1a" }}>{currentQuestion.text_en_2}</p>
-              {showTranslation && currentQuestion.text_fa_2 && <p dir="rtl" className="mt-2 text-sm leading-relaxed text-right" style={{ color: "#6B7280" }}>{currentQuestion.text_fa_2}</p>}
+              <p dir="auto" className="text-base font-bold leading-relaxed text-start" style={{ color: "#1a1a1a" }}>{currentQuestion.text_en_2}</p>
+              {showTranslation && currentQuestion.text_fa_2 && currentQuestion.text_fa_2 !== currentQuestion.text_en_2 && <p dir="rtl" className="mt-2 text-sm leading-relaxed text-right" style={{ color: "#6B7280" }}>{currentQuestion.text_fa_2}</p>}
             </div>
           )}
 
@@ -264,8 +272,8 @@ function QuestionContent() {
 
           {currentQuestion.text_en_3 && (
             <div>
-              <p dir="ltr" className="text-base font-bold leading-relaxed text-left" style={{ color: "#1a1a1a" }}>{currentQuestion.text_en_3}</p>
-              {showTranslation && currentQuestion.text_fa_3 && <p dir="rtl" className="mt-2 text-sm leading-relaxed text-right" style={{ color: "#6B7280" }}>{currentQuestion.text_fa_3}</p>}
+              <p dir="auto" className="text-base font-bold leading-relaxed text-start" style={{ color: "#1a1a1a" }}>{currentQuestion.text_en_3}</p>
+              {showTranslation && currentQuestion.text_fa_3 && currentQuestion.text_fa_3 !== currentQuestion.text_en_3 && <p dir="rtl" className="mt-2 text-sm leading-relaxed text-right" style={{ color: "#6B7280" }}>{currentQuestion.text_fa_3}</p>}
             </div>
           )}
 
@@ -298,8 +306,8 @@ function QuestionContent() {
                     </div>
                   ) : (
                     <span className="flex flex-col gap-0.5 flex-1">
-                      <span dir="ltr" className="text-base font-semibold text-left block">{opt.text_en}</span>
-                      {showTranslation && <span dir="rtl" className="text-xs text-right block" style={{ color: "#6B7280" }}>{opt.text_fa}</span>}
+                      <span dir="auto" className="text-base font-semibold text-start block">{opt.text_en}</span>
+                      {showTranslation && opt.text_fa !== opt.text_en && <span dir="rtl" className="text-xs text-right block" style={{ color: "#6B7280" }}>{opt.text_fa}</span>}
                     </span>
                   )}
                 </button>

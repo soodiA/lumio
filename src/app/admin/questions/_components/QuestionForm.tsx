@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { GRADE_GROUPS, STAGES } from "@/lib/grades";
 
 const OPTION_KEYS = ["A", "B", "C", "D", "E"];
 const LEVELS = ["3pt", "4pt", "5pt"];
@@ -75,6 +76,13 @@ const sectionStyle: React.CSSProperties = { background: "#1e293b", borderRadius:
 export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
   const router = useRouter();
   const [draft, setDraft] = useState<QuestionDraft>(initial ?? emptyDraft());
+
+  useEffect(() => {
+    if (initial) return;
+    const p = new URLSearchParams(window.location.search);
+    const grade = p.get("grade"), stage = Number(p.get("stage"));
+    setDraft((d) => ({ ...d, grade_group: grade || d.grade_group, stage: stage || d.stage }));
+  }, [initial]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -90,6 +98,7 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
   }
 
   async function save() {
+    if (!draft.grade_group) { setError("دوره (گروه پایه) را انتخاب کنید"); return; }
     if (!draft.text_fa.trim()) { setError("متن سوال الزامی است"); return; }
     if (!draft.correct.trim()) { setError("جواب صحیح الزامی است"); return; }
     setSaving(true); setError("");
@@ -124,7 +133,7 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
       setError((e as Error).message || "خطا در ذخیره"); setSaving(false); return;
     }
 
-    router.push("/admin/questions");
+    router.push(`/admin/questions?grade=${draft.grade_group}&stage=${draft.stage}`);
   }
 
   return (
@@ -136,7 +145,9 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 12 }}>
           <div>
             <span style={labelStyle}>مرحله *</span>
-            <input style={inputStyle} type="number" value={draft.stage} min={1} onChange={(e) => set("stage", +e.target.value)} />
+            <select style={inputStyle} value={draft.stage} onChange={(e) => set("stage", +e.target.value)}>
+              {STAGES.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
           </div>
           <div>
             <span style={labelStyle}>سطح *</span>
@@ -149,8 +160,11 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
             <input style={inputStyle} type="number" value={draft.year ?? ""} onChange={(e) => set("year", e.target.value ? +e.target.value : null)} />
           </div>
           <div>
-            <span style={labelStyle}>گروه پایه</span>
-            <input style={inputStyle} value={draft.grade_group} onChange={(e) => set("grade_group", e.target.value)} placeholder="مثال: 1-2" />
+            <span style={labelStyle}>دوره (گروه پایه) *</span>
+            <select style={inputStyle} value={draft.grade_group} onChange={(e) => set("grade_group", e.target.value)}>
+              <option value="">انتخاب کنید</option>
+              {GRADE_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+            </select>
           </div>
         </div>
       </div>

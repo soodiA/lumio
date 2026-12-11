@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { api, getAdminKey, setAdminKey } from "@/lib/api";
+import { api, cleanAdminKey, getAdminKey, setAdminKey } from "@/lib/api";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const [authed, setAuthed] = useState<boolean | null>(null);
@@ -11,10 +11,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   async function check(k: string) {
     setAdminKey(k);
     try {
-      await api("/api/v1/admin/questions/0", { admin: true }).catch((e) => { if (e?.status === 403) throw e; });
+      // Question 0 does not exist: 404 means the key was accepted.
+      await api("/api/v1/admin/questions/0", { admin: true }).catch((e) => { if (e?.status !== 404) throw e; });
       setAuthed(true); setError("");
-    } catch {
-      setAdminKey(""); setAuthed(false); setError(k ? "کلید ادمین اشتباه است" : "");
+    } catch (e) {
+      const wrongKey = (e as { status?: number }).status === 403;
+      if (wrongKey) setAdminKey("");
+      setAuthed(false);
+      setError(!k ? "" : wrongKey ? "کلید ادمین اشتباه است (کیبورد انگلیسی باشد)" : "اتصال به سرور برقرار نشد");
     }
   }
   useEffect(() => { const k = getAdminKey(); if (k) check(k); else setAuthed(false); }, []);
@@ -25,7 +29,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   if (!authed) {
     return (
       <div style={{ ...shell, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <form onSubmit={(e) => { e.preventDefault(); check(key.trim()); }} style={{ background: "#1e293b", padding: 28, borderRadius: 12, width: 320, display: "flex", flexDirection: "column", gap: 12 }}>
+        <form onSubmit={(e) => { e.preventDefault(); check(cleanAdminKey(key)); }} style={{ background: "#1e293b", padding: 28, borderRadius: 12, width: 320, display: "flex", flexDirection: "column", gap: 12 }}>
           <h1 style={{ fontSize: 18, fontWeight: 700 }}>پنل مدیریت لومیو</h1>
           <input type="password" dir="ltr" autoFocus value={key} onChange={(e) => setKey(e.target.value)} placeholder="کلید ادمین"
             style={{ background: "#0f172a", border: "1px solid #334155", borderRadius: 6, padding: "10px 12px", color: "#f1f5f9" }} />

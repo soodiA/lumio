@@ -10,7 +10,9 @@ export const setToken = (t: string | null) => {
 };
 
 const ADMIN_KEY = "lumio_admin_key";
-export const getAdminKey = (): string => { try { return sessionStorage.getItem(ADMIN_KEY) ?? ""; } catch { return ""; } };
+// A key pasted from a chat can carry invisible direction marks, which make fetch() throw before sending.
+export const cleanAdminKey = (k: string) => k.replace(/[^\x21-\x7e]/g, "");
+export const getAdminKey = (): string => { try { return cleanAdminKey(sessionStorage.getItem(ADMIN_KEY) ?? ""); } catch { return ""; } };
 export const setAdminKey = (k: string) => { try { if (k) sessionStorage.setItem(ADMIN_KEY, k); else sessionStorage.removeItem(ADMIN_KEY); } catch { /* ignore */ } };
 
 export class ApiError extends Error {
