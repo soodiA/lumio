@@ -13,6 +13,7 @@ type Config struct {
 	AdminKey    string
 	CORSOrigins string
 	IdentityURL string // Tichi API, which owns all accounts
+	UploadDir   string // question images; host nginx serves it at /uploads/
 }
 
 func Load() (Config, error) {
@@ -23,6 +24,7 @@ func Load() (Config, error) {
 		AdminKey:    os.Getenv("ADMIN_KEY"),
 		CORSOrigins: os.Getenv("CORS_ORIGINS"),
 		IdentityURL: getenv("IDENTITY_URL", "http://tichi-api-1:8080"),
+		UploadDir:   getenv("UPLOAD_DIR", "/data/uploads"),
 	}
 	switch {
 	case c.DatabaseURL == "":

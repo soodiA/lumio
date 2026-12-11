@@ -35,6 +35,9 @@ services:
       IDENTITY_URL: http://tichi-api-1:8080
     # accounts live in Tichi; reach its API over its compose network (the Tichi stack must be up first)
     networks: [default, tichi]
+    # question images; must be owned by uid 10001, host nginx reads it
+    volumes:
+      - /srv/lumio/uploads:/data/uploads
     ports:
       - "127.0.0.1:8090:8080"
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { GRADE_GROUPS, STAGES } from "@/lib/grades";
+import ImageUpload, { ImagePreview } from "./ImageUpload";
 
 const OPTION_KEYS = ["A", "B", "C", "D", "E"];
 const LEVELS = ["3pt", "4pt", "5pt"];
@@ -85,6 +86,9 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
   }, [initial]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(0);
+  const onBusy = (delta: 1 | -1) => setUploading((n) => n + delta);
+  const extras = draft.question_extra_images.split("\n").filter(Boolean);
 
   function set<K extends keyof QuestionDraft>(key: K, val: QuestionDraft[K]) {
     setDraft((d) => ({ ...d, [key]: val }));
@@ -185,6 +189,8 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
         <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>تصویر سوال</h2>
         <span style={labelStyle}>آدرس تصویر اصلی</span>
         <input style={inputStyle} value={draft.question_image_url} onChange={(e) => set("question_image_url", e.target.value)} placeholder="/images/questions/..." />
+        <ImageUpload label="آپلود عکس سوال" onBusy={onBusy} onUploaded={(url) => set("question_image_url", url)} />
+        {draft.question_image_url && <ImagePreview url={draft.question_image_url} onRemove={() => set("question_image_url", "")} />}
         <div style={{ display: "flex", gap: 24, marginTop: 10 }}>
           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#94a3b8", cursor: "pointer" }}>
             <input type="checkbox" checked={draft.question_image_small} onChange={(e) => set("question_image_small", e.target.checked)} />
@@ -197,6 +203,11 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
         </div>
         <span style={labelStyle}>تصاویر اضافی (هر آدرس در یک خط)</span>
         <textarea style={{ ...inputStyle, minHeight: 60 }} value={draft.question_extra_images} onChange={(e) => set("question_extra_images", e.target.value)} />
+        <ImageUpload label="آپلود عکس اضافی" onBusy={onBusy}
+          onUploaded={(url) => setDraft((d) => ({ ...d, question_extra_images: [...d.question_extra_images.split("\n").filter(Boolean), url].join("\n") }))} />
+        {extras.map((url, i) => (
+          <ImagePreview key={`${url}-${i}`} url={url} onRemove={() => set("question_extra_images", extras.filter((_, j) => j !== i).join("\n"))} />
+        ))}
       </div>
 
       <div style={sectionStyle}>
@@ -216,6 +227,8 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
               <div>
                 <span style={labelStyle}>آدرس تصویر گزینه</span>
                 <input style={inputStyle} value={opt.image_url} onChange={(e) => setOpt(i, "image_url", e.target.value)} />
+                <ImageUpload label="آپلود عکس" onBusy={onBusy} onUploaded={(url) => setOpt(i, "image_url", url)} />
+                {opt.image_url && <ImagePreview url={opt.image_url} onRemove={() => setOpt(i, "image_url", "")} />}
               </div>
             </div>
           </div>
@@ -235,9 +248,9 @@ export default function QuestionForm({ initial }: { initial?: QuestionDraft }) {
       </div>
 
       <div style={{ display: "flex", gap: 12, marginBottom: 40 }}>
-        <button onClick={save} disabled={saving}
-          style={{ background: "#6366f1", color: "#fff", padding: "10px 28px", borderRadius: 8, border: "none", cursor: saving ? "not-allowed" : "pointer", fontSize: 15, opacity: saving ? 0.7 : 1 }}>
-          {saving ? "در حال ذخیره…" : "ذخیره"}
+        <button onClick={save} disabled={saving || uploading > 0}
+          style={{ background: "#6366f1", color: "#fff", padding: "10px 28px", borderRadius: 8, border: "none", cursor: saving || uploading > 0 ? "not-allowed" : "pointer", fontSize: 15, opacity: saving || uploading > 0 ? 0.7 : 1 }}>
+          {saving ? "در حال ذخیره…" : uploading > 0 ? "صبر کنید، عکس در حال آپلود است…" : "ذخیره"}
         </button>
         <button onClick={() => router.push("/admin/questions")}
           style={{ background: "#334155", color: "#f1f5f9", padding: "10px 20px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 15 }}>

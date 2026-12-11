@@ -48,6 +48,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/admin/questions", a(s.adminCreate))
 	mux.HandleFunc("PUT /api/v1/admin/questions/{id}", a(s.adminUpdate))
 	mux.HandleFunc("DELETE /api/v1/admin/questions/{id}", a(s.adminDelete))
+	mux.HandleFunc("POST /api/v1/admin/images", a(s.adminUpload))
 
 	return s.cors(mux)
 }

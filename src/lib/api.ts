@@ -36,5 +36,12 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   return data as T;
 }
 
+export async function uploadImage(file: Blob): Promise<string> {
+  const res = await fetch(`${API}/api/v1/admin/images`, { method: "POST", headers: { "X-Admin-Key": getAdminKey() }, body: file });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? "ERROR", data?.error?.message ?? res.statusText);
+  return data.url as string;
+}
+
 export type ApiOption = { option_key: string; text_fa: string | null; text_en: string | null; image_url: string | null; sort_order: number };
 export type ApiQuestion = Record<string, unknown> & { id: number; stage: number; level: string; grade_group: string | null; text_fa: string; options: ApiOption[] };
